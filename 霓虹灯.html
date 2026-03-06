@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>古月 · 霓虹灯商业门头 · 完整版AI提示词生成器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0f0f1a;
+            font-family: 'Microsoft YaHei', 'PingFang SC', 'Helvetica Neue', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #2d1b3c 100%);
+        }
+
+        .generator-card {
+            max-width: 1600px;
+            width: 100%;
+            background: #f8f0fa;
+            border-radius: 60px;
+            box-shadow: 0 30px 60px rgba(255, 102, 178, 0.3);
+            overflow: hidden;
+            border: 1px solid #ff99cc;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2d1b3c 0%, #4a1a4a 100%);
+            padding: 28px 40px;
+            color: #ffb3d9;
+            border-bottom: 4px solid #ff66b2;
+            text-shadow: 0 0 10px rgba(255,102,178,0.5);
+        }
+
+        .header h1 {
+            font-size: 38px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 18px;
+            color: #cc99ff;
+            font-weight: 300;
+            border-left: 3px solid #ff66b2;
+            padding-left: 20px;
+        }
+
+        .main {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .input-section {
+            flex: 1.2;
+            min-width: 420px;
+            background: white;
+            padding: 40px 35px;
+            border-right: 1px solid #ffccdd;
+        }
+
+        .input-section h2 {
+            font-size: 26px;
+            font-weight: 500;
+            color: #2d1b3c;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #ff66b2;
+            padding-bottom: 15px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 16px;
+            font-weight: 600;
+            color: #4a2b4a;
+            margin-bottom: 6px;
+        }
+
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 14px 18px;
+            font-size: 16px;
+            background: #faf0f5;
+            border: 2px solid #ffb3d9;
+            border-radius: 40px;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+
+        .input-group input:focus, .input-group textarea:focus {
+            border-color: #ff66b2;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255,102,178,0.2);
+        }
+
+        .input-group textarea {
+            min-height: 60px;
+            resize: vertical;
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #2d1b3c 0%, #4a1a4a 100%);
+            border: none;
+            width: 100%;
+            padding: 18px;
+            font-size: 22px;
+            font-weight: 600;
+            color: #ffb3d9;
+            letter-spacing: 1px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            border-bottom: 4px solid #ff66b2;
+            margin-top: 20px;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255,102,178,0.3);
+        }
+
+        .output-section {
+            flex: 2;
+            background: #f8f0fa;
+            padding: 40px 35px;
+            max-height: 800px;
+            overflow-y: auto;
+        }
+
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .output-header h2 {
+            font-size: 26px;
+            font-weight: 500;
+            color: #2d1b3c;
+        }
+
+        .badge {
+            background: #ff66b2;
+            color: white;
+            padding: 6px 22px;
+            border-radius: 40px;
+            font-weight: 600;
+        }
+
+        .prompts-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .prompt-item {
+            background: white;
+            border: 1px solid #ffccdd;
+            border-radius: 24px;
+            padding: 22px 25px;
+            transition: 0.2s;
+            position: relative;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.02);
+        }
+
+        .prompt-item:hover {
+            border-color: #ff66b2;
+            box-shadow: 0 8px 15px rgba(255,102,178,0.1);
+        }
+
+        .prompt-number {
+            font-size: 15px;
+            font-weight: 600;
+            color: #ff66b2;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .prompt-text {
+            font-size: 15px;
+            line-height: 1.6;
+            color: #3a2a3a;
+            margin-bottom: 12px;
+            padding-right: 90px;
+        }
+
+        .copy-btn {
+            background: #ffe0f0;
+            color: #2d1b3c;
+            border: none;
+            border-radius: 30px;
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #ff99cc;
+            position: absolute;
+            bottom: 20px;
+            right: 25px;
+        }
+
+        .copy-btn:hover {
+            background: #ff66b2;
+            color: white;
+            border-color: #ff66b2;
+        }
+
+        .copy-btn.copied {
+            background: #4caf50;
+            color: white;
+            border-color: #388e3c;
+        }
+
+        .footer-note {
+            margin-top: 25px;
+            font-size: 14px;
+            color: #b36699;
+            text-align: right;
+            border-top: 1px dashed #ffccdd;
+            padding-top: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="generator-card">
+        <div class="header">
+            <h1>✨ 古月 · 霓虹灯商业门头 · 专业版 ✨</h1>
+            <p>白天正立面 · 潮流醒目 · 网红气质 · 8K商业写实 · 100%可施工落地 · 20组设计不重复</p>
+        </div>
+
+        <div class="main">
+            <div class="input-section">
+                <h2>🎨 输入霓虹灯门头设计信息</h2>
+                
+                <div class="input-group">
+                    <label>🏪 行业类型</label>
+                    <input type="text" id="industry" value="酒吧" placeholder="例：酒吧 / 奶茶店 / 潮牌店">
+                </div>
+
+                <div class="input-group">
+                    <label>🏷️ 品牌店名</label>
+                    <input type="text" id="brand" value="霓虹时分" placeholder="例：霓虹时分">
+                </div>
+
+                <div class="input-group">
+                    <label>📋 主营品类</label>
+                    <input type="text" id="category" value="精酿酒吧" placeholder="例：精酿酒吧">
+                </div>
+
+                <div class="input-group">
+                    <label>💬 潮流标语</label>
+                    <input type="text" id="slogan" value="今夜不回家" placeholder="例：今夜不回家">
+                </div>
+
+                <div class="input-group">
+                    <label>🔧 其他具体需求 (可选)</label>
+                    <textarea id="extra" rows="2" placeholder="例：科技感强一些、复古霓虹风、工业风等"></textarea>
+                </div>
+
+                <button class="generate-btn" id="generateBtn">⚡ 生成 20 组霓虹灯门头提示词 ⚡</button>
+            </div>
+
+            <div class="output-section" id="outputSection">
+                <div class="output-header">
+                    <h2>🎯 20组正立面霓虹灯门头</h2>
+                    <span class="badge" id="countDisplay">0 / 20</span>
+                </div>
+                <div class="prompts-grid" id="promptsList">
+                    <div class="prompt-item" style="background: #f5e6f0; text-align: center; padding: 40px;">
+                        <div class="prompt-number">💡 点击生成</div>
+                        <div class="prompt-text" style="color: #b36699;">将显示20组霓虹灯门头AI提示词</div>
+                    </div>
+                </div>
+                <div class="footer-note">
+                    ⚡ 每组均为完整描述 · 白天正立面 · 8K写实 · 可直接复制用于即梦AI
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const industryInput = document.getElementById('industry');
+            const brandInput = document.getElementById('brand');
+            const categoryInput = document.getElementById('category');
+            const sloganInput = document.getElementById('slogan');
+            const extraInput = document.getElementById('extra');
+            const generateBtn = document.getElementById('generateBtn');
+            const promptsListDiv = document.getElementById('promptsList');
+            const countDisplay = document.getElementById('countDisplay');
+
+            function setLoading() {
+                promptsListDiv.innerHTML = `<div class="prompt-item" style="background: #f5e6f0; text-align: center; padding: 40px;"><div class="prompt-number">⏳ 生成中</div><div class="prompt-text" style="color: #b36699;">正在生成20组霓虹灯门头提示词...</div></div>`;
+                countDisplay.innerText = '0 / 20';
+            }
+
+            function setupCopyButtons() {
+                document.querySelectorAll('.copy-btn').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        const promptText = this.getAttribute('data-prompt');
+                        navigator.clipboard.writeText(promptText).then(() => {
+                            const originalText = this.innerHTML;
+                            this.innerHTML = '✓ 已复制';
+                            this.classList.add('copied');
+                            setTimeout(() => {
+                                this.innerHTML = originalText;
+                                this.classList.remove('copied');
+                            }, 2000);
+                        }).catch(() => alert('复制失败'));
+                    });
+                });
+            }
+
+            function generatePrompts(industry, brand, category, slogan, extra) {
+                const prompts = [];
+                
+                // 霓虹灯颜色组合 (20种)
+                const neonColors = [
+                    '粉色硅胶霓虹灯带', '蓝色玻璃霓虹灯管', '紫色硅胶霓虹灯带', '红色玻璃霓虹灯管', '绿色硅胶霓虹灯带',
+                    '橙色玻璃霓虹灯管', '玫红色硅胶霓虹灯带', '电光蓝玻璃霓虹灯管', '荧光绿硅胶霓虹灯带', '霓虹粉灯带',
+                    '霓虹紫灯管', '霓虹蓝灯带', '霓虹红灯管', '霓虹橙灯带', '霓虹黄灯管',
+                    '镭射幻彩灯带', '双色霓虹灯管', 'RGB霓虹灯带', '霓虹彩虹灯管', '渐变色霓虹灯带'
+                ];
+
+                // 烤漆板颜色组合
+                const boardColors = [
+                    '深灰色烤漆板', '白色烤漆板', '黑色烤漆板', '粉色烤漆板', '蓝色烤漆板',
+                    '深灰色烤漆板', '白色烤漆板', '黑色烤漆板', '灰色烤漆板', '深蓝色烤漆板',
+                    '黑色烤漆板', '白色烤漆板', '深灰色烤漆板', '黑色烤漆板', '白色烤漆板',
+                    '深灰色烤漆板', '黑色烤漆板', '白色烤漆板', '深灰色烤漆板', '黑色烤漆板'
+                ];
+
+                // 不锈钢包边类型
+                const borders = [
+                    '不锈钢包边', '拉丝不锈钢边框', '镜面不锈钢包边', '磨砂不锈钢边框', '钛金包边',
+                    '黑色不锈钢边框', '银色拉丝边框', '金色不锈钢边框', '玫瑰金边框', '枪色不锈钢边框'
+                ];
+
+                // 字体风格
+                const fontStyles = [
+                    '现代粗体创意字体', '潮流粗体字', '霓虹风格字体', '手写霓虹字体', '几何粗体字',
+                    '未来感字体', '复古霓虹字体', '科技感字体', '圆润霓虹字体', '硬朗工业字体'
+                ];
+
+                for (let i = 0; i < 20; i++) {
+                    const neonColor = neonColors[i % neonColors.length];
+                    const boardColor = boardColors[i % boardColors.length];
+                    const border = borders[i % borders.length];
+                    const fontStyle = fontStyles[i % fontStyles.length];
+                    
+                    // 根据extra调整描述
+                    let extraDesc = '';
+                    if (extra) {
+                        extraDesc = `，${extra}风格`;
+                    }
+                    
+                    const prompt = `白天自然光下，某${industry}门头正立面完整展示，正面平视视角，无透视畸变无遮挡。门头为霓虹灯风格，${boardColor}基底，${border}，霓虹灯采用${neonColor}勾勒品牌店名“${brand}”和主营品类“${category}”及潮流标语“${slogan}”，${fontStyle}${extraDesc}。日间霓虹灯带清晰发光、轮廓发光，氛围光高亮醒目，整体潮流年轻、网红气质强。8K高清商业写实效果图，细节丰富色彩自然，可直接施工参考。`;
+                    
+                    prompts.push(prompt);
+                }
+                
+                return prompts;
+            }
+
+            function renderPrompts(prompts) {
+                if (!prompts || prompts.length === 0) {
+                    promptsListDiv.innerHTML = `<div class="prompt-item" style="background: #f5e6f0; text-align: center; padding: 40px;"><div class="prompt-number">⚠️ 错误</div><div class="prompt-text" style="color: #b36699;">生成失败，请重试</div></div>`;
+                    countDisplay.innerText = '0 / 20';
+                    return;
+                }
+
+                let html = '';
+                prompts.forEach((prompt, idx) => {
+                    const escapedPrompt = prompt.replace(/"/g, '&quot;');
+                    html += `
+                        <div class="prompt-item">
+                            <div class="prompt-number">✨ 第 ${idx+1} 组 · 正立面霓虹灯门头</div>
+                            <div class="prompt-text">${prompt}</div>
+                            <button class="copy-btn" data-prompt="${escapedPrompt}">📋 复制</button>
+                        </div>
+                    `;
+                });
+                
+                promptsListDiv.innerHTML = html;
+                countDisplay.innerText = `${prompts.length} / 20`;
+                setupCopyButtons();
+            }
+
+            function handleGenerate() {
+                const industry = industryInput.value.trim();
+                const brand = brandInput.value.trim();
+                const category = categoryInput.value.trim();
+                const slogan = sloganInput.value.trim();
+                const extra = extraInput.value.trim();
+                
+                if (!industry || !brand || !category || !slogan) {
+                    alert('请完整填写行业类型、品牌店名、主营品类和潮流标语');
+                    return;
+                }
+                
+                setLoading();
+                setTimeout(() => {
+                    try {
+                        const prompts = generatePrompts(industry, brand, category, slogan, extra);
+                        renderPrompts(prompts);
+                    } catch (e) {
+                        console.error(e);
+                        promptsListDiv.innerHTML = `<div class="prompt-item" style="background: #f5e6f0; text-align: center; padding: 40px;"><div class="prompt-number">❌ 错误</div><div class="prompt-text" style="color: #b36699;">生成出错</div></div>`;
+                        countDisplay.innerText = '0 / 20';
+                    }
+                }, 150);
+            }
+
+            generateBtn.addEventListener('click', handleGenerate);
+            
+            // 默认示例
+            window.addEventListener('load', () => {
+                industryInput.value = '酒吧';
+                brandInput.value = '霓虹时分';
+                categoryInput.value = '精酿酒吧';
+                sloganInput.value = '今夜不回家';
+                extraInput.value = '复古霓虹风、工业风';
+            });
+        })();
+    </script>
+</body>
+</html>
